@@ -1,0 +1,1182 @@
+@prefix ont: <urn:insurance:ont#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix rr: <http://www.w3.org/ns/r2rml#> .
+@prefix sem: <urn:ontoengine:sem#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:insurance:ont> a owl:Ontology .
+
+ont:ActiveCustomer a owl:Class,
+        sem:Segment ;
+    rdfs:label "Active customer" ;
+    rdfs:subClassOf ont:Customer ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( ont:Customer [ a owl:Restriction ;
+                        owl:onProperty [ owl:inverseOf ont:Policy.customer ] ;
+                        owl:someValuesFrom ont:ActivePolicy ] ) ] ;
+    skos:definition "A customer with at least one active policy." .
+
+ont:Agent_shape a sh:NodeShape ;
+    sh:property ont:Agent_agencyId_shape,
+        ont:Agent_agentId_shape,
+        ont:Agent_channel_shape,
+        ont:Agent_state_shape ;
+    sh:targetClass ont:Agent .
+
+ont:Claim.reportingLagDays a owl:DatatypeProperty ;
+    rdfs:label "Reporting lag (days)" ;
+    rdfs:domain ont:Claim ;
+    rdfs:range xsd:integer ;
+    skos:definition "Days between the insured event and the claim being received." ;
+    sem:derivedAs "DATEDIFF(Claim.claimReceivedDate, Claim.dateOfLoss)" .
+
+ont:Claim_map a rr:TriplesMap ;
+    rr:logicalTable [ rr:tableName "claims" ] ;
+    rr:predicateObjectMap ont:Claim_approvedAmount_map,
+        ont:Claim_claimId_map,
+        ont:Claim_claimReceivedDate_map,
+        ont:Claim_claimStatus_map,
+        ont:Claim_claimType_map,
+        ont:Claim_dateOfLoss_map,
+        ont:Claim_denialReason_map,
+        ont:Claim_paidAmount_map,
+        ont:Claim_policyId_map,
+        ont:Claim_policy_map,
+        ont:Claim_submittedAmount_map ;
+    rr:subjectMap ont:Claim_subject .
+
+ont:Claim_shape a sh:NodeShape ;
+    sh:property ont:Claim_claimId_shape,
+        ont:Claim_claimStatus_shape,
+        ont:Claim_claimType_shape,
+        ont:Claim_denialReason_shape ;
+    sh:targetClass ont:Claim .
+
+ont:Customer_shape a sh:NodeShape ;
+    sh:property ont:Customer_city_shape,
+        ont:Customer_customerId_shape,
+        ont:Customer_customerSegment_shape,
+        ont:Customer_preferredChannel_shape,
+        ont:Customer_state_shape ;
+    sh:targetClass ont:Customer .
+
+ont:EmployerGroup_shape a sh:NodeShape ;
+    sh:property ont:EmployerGroup_groupId_shape,
+        ont:EmployerGroup_groupStatus_shape,
+        ont:EmployerGroup_industry_shape,
+        ont:EmployerGroup_state_shape ;
+    sh:targetClass ont:EmployerGroup .
+
+ont:GroupPolicyMap_map a rr:TriplesMap ;
+    rr:logicalTable [ rr:tableName "group_policy_map" ] ;
+    rr:predicateObjectMap ont:GroupPolicyMap_groupId_map,
+        ont:GroupPolicyMap_group_map,
+        ont:GroupPolicyMap_policyId_map,
+        ont:GroupPolicyMap_policy_map ;
+    rr:subjectMap ont:GroupPolicyMap_subject .
+
+ont:GroupPolicyMap_shape a sh:NodeShape ;
+    sh:property ont:GroupPolicyMap_groupId_shape,
+        ont:GroupPolicyMap_policyId_shape ;
+    sh:targetClass ont:GroupPolicyMap .
+
+ont:Interaction_map a rr:TriplesMap ;
+    rr:logicalTable [ rr:tableName "interactions" ] ;
+    rr:predicateObjectMap ont:Interaction_channel_map,
+        ont:Interaction_customerId_map,
+        ont:Interaction_customer_map,
+        ont:Interaction_handleTimeMinutes_map,
+        ont:Interaction_interactionDate_map,
+        ont:Interaction_interactionId_map,
+        ont:Interaction_interactionType_map,
+        ont:Interaction_resolutionStatus_map,
+        ont:Interaction_sentiment_map,
+        ont:Interaction_topic_map ;
+    rr:subjectMap ont:Interaction_subject .
+
+ont:Interaction_shape a sh:NodeShape ;
+    sh:property ont:Interaction_channel_shape,
+        ont:Interaction_interactionId_shape,
+        ont:Interaction_interactionType_shape,
+        ont:Interaction_resolutionStatus_shape,
+        ont:Interaction_sentiment_shape,
+        ont:Interaction_topic_shape ;
+    sh:targetClass ont:Interaction .
+
+ont:Payment_map a rr:TriplesMap ;
+    rr:logicalTable [ rr:tableName "payments" ] ;
+    rr:predicateObjectMap ont:Payment_paymentAmount_map,
+        ont:Payment_paymentDate_map,
+        ont:Payment_paymentId_map,
+        ont:Payment_paymentMethod_map,
+        ont:Payment_paymentStatus_map,
+        ont:Payment_paymentType_map,
+        ont:Payment_policyId_map,
+        ont:Payment_policy_map ;
+    rr:subjectMap ont:Payment_subject .
+
+ont:Payment_shape a sh:NodeShape ;
+    sh:property ont:Payment_paymentId_shape,
+        ont:Payment_paymentMethod_shape,
+        ont:Payment_paymentStatus_shape,
+        ont:Payment_paymentType_shape ;
+    sh:targetClass ont:Payment .
+
+ont:Policy.annualizedPremium a owl:DatatypeProperty ;
+    rdfs:label "Annualized premium" ;
+    rdfs:domain ont:Policy ;
+    rdfs:range xsd:double ;
+    skos:altLabel "annual premium",
+        "normalized premium",
+        "premium run-rate" ;
+    skos:definition "Contract premium normalized to one year: monthly x 12, quarterly x 4, annual x 1." ;
+    sem:derivedAs "CASE WHEN Policy.premiumFrequency = 'Monthly' THEN Policy.premiumAmount * 12 WHEN Policy.premiumFrequency = 'Quarterly' THEN Policy.premiumAmount * 4 WHEN Policy.premiumFrequency = 'Annual' THEN Policy.premiumAmount ELSE 0 END" .
+
+ont:Policy_shape a sh:NodeShape ;
+    sh:property ont:Policy_agentId_shape,
+        ont:Policy_policyId_shape,
+        ont:Policy_policyStatus_shape,
+        ont:Policy_premiumFrequency_shape,
+        ont:Policy_productId_shape ;
+    sh:targetClass ont:Policy .
+
+ont:Product_shape a sh:NodeShape ;
+    sh:property ont:Product_productId_shape ;
+    sh:targetClass ont:Product .
+
+ont:activeCustomerCount a sem:AtomicMetric ;
+    rdfs:label "Active customers" ;
+    skos:definition "Number of distinct customers with at least one active policy." ;
+    sem:aggregation "count_distinct" ;
+    sem:expression "Customer.customerId" ;
+    sem:filter "Policy.policyStatus = 'Active'" ;
+    sem:grain ont:Policy ;
+    sem:status "approved" .
+
+ont:activePolicyCount a sem:AtomicMetric ;
+    rdfs:label "Active policies" ;
+    skos:definition "Number of policies in force as of the data extract." ;
+    sem:aggregation "count" ;
+    sem:filter "Policy.policyStatus = 'Active'" ;
+    sem:grain ont:Policy ;
+    sem:status "approved" .
+
+ont:annualizedPremium a sem:AtomicMetric ;
+    rdfs:label "Total annualized premium" ;
+    skos:definition "Sum of contract premium normalized to one year. Expected revenue, not cash collected." ;
+    sem:aggregation "sum" ;
+    sem:expression "Policy.annualizedPremium" ;
+    sem:grain ont:Policy ;
+    sem:status "approved" ;
+    sem:unit "USD" .
+
+ont:averageHandleTime a sem:AtomicMetric ;
+    rdfs:label "Average handle time" ;
+    skos:altLabel "AHT" ;
+    skos:definition "Average minutes spent per interaction." ;
+    sem:aggregation "avg" ;
+    sem:expression "Interaction.handleTimeMinutes" ;
+    sem:grain ont:Interaction ;
+    sem:status "approved" ;
+    sem:unit "minutes" .
+
+ont:claimCount a sem:AtomicMetric ;
+    rdfs:label "Claims" ;
+    skos:definition "Number of claims received." ;
+    sem:aggregation "count" ;
+    sem:grain ont:Claim ;
+    sem:status "approved" .
+
+ont:claimDenialRate a sem:DerivedMetric ;
+    rdfs:label "Claim denial rate" ;
+    skos:altLabel "denial rate",
+        "rejection rate" ;
+    skos:definition "Share of claims that were denied, from 0 to 1." ;
+    sem:formula "deniedClaimCount / claimCount" ;
+    sem:status "approved" .
+
+ont:customerCount a sem:AtomicMetric ;
+    rdfs:label "Customers" ;
+    skos:definition "Number of distinct customers." ;
+    sem:aggregation "count" ;
+    sem:grain ont:Customer ;
+    sem:status "approved" .
+
+ont:deniedClaimCount a sem:AtomicMetric ;
+    rdfs:label "Denied claims" ;
+    skos:definition "Number of claims that were denied." ;
+    sem:aggregation "count" ;
+    sem:filter "Claim.claimStatus = 'Denied'" ;
+    sem:grain ont:Claim ;
+    sem:status "approved" .
+
+ont:interactionCount a sem:AtomicMetric ;
+    rdfs:label "Interactions" ;
+    skos:definition "Number of customer service interactions." ;
+    sem:aggregation "count" ;
+    sem:grain ont:Interaction ;
+    sem:status "approved" .
+
+ont:paidClaimAmount a sem:AtomicMetric ;
+    rdfs:label "Paid claim amount" ;
+    skos:definition "Total amount paid out on claims." ;
+    sem:aggregation "sum" ;
+    sem:expression "Claim.paidAmount" ;
+    sem:grain ont:Claim ;
+    sem:status "approved" ;
+    sem:unit "USD" .
+
+ont:policyCount a sem:AtomicMetric ;
+    rdfs:label "Policies" ;
+    skos:altLabel "policies sold",
+        "policy count" ;
+    skos:definition "Number of policies. Over an issue period this is policies sold." ;
+    sem:aggregation "count" ;
+    sem:grain ont:Policy ;
+    sem:status "approved" .
+
+ont:postedPremiumReceipts a sem:AtomicMetric ;
+    rdfs:label "Posted premium receipts" ;
+    skos:altLabel "cash collected",
+        "collected premium",
+        "premium receipts" ;
+    skos:definition "Premium cash actually collected. Excludes refunds, adjustments and payments that are not posted." ;
+    sem:aggregation "sum" ;
+    sem:expression "Payment.paymentAmount" ;
+    sem:filter "Payment.paymentType = 'Premium' AND Payment.paymentStatus = 'Posted'" ;
+    sem:grain ont:Payment ;
+    sem:status "approved" ;
+    sem:unit "USD" .
+
+ont:ActivePolicy a owl:Class,
+        sem:Segment ;
+    rdfs:label "Active policy" ;
+    rdfs:subClassOf ont:Policy ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( ont:Policy [ a owl:Restriction ;
+                        owl:onProperty ont:Policy.policyStatus ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:oneOf ( "Active" ) ] ] ) ] ;
+    skos:altLabel "active contract",
+        "in force",
+        "in-force policy" ;
+    skos:definition "A policy that is in force as of the data extract." .
+
+ont:Agent.agentName a owl:DatatypeProperty ;
+    rdfs:label "Agent name" ;
+    rdfs:domain ont:Agent ;
+    rdfs:range xsd:string ;
+    skos:definition "Full name of the agent." .
+
+ont:Agent_agencyId_map rr:objectMap [ rr:column "agency_id" ] ;
+    rr:predicate ont:Agent.agencyId .
+
+ont:Agent_agencyId_shape a sh:PropertyShape ;
+    sh:in ( "AG0" "AG1" "AG2" "AG3" "AG4" ) ;
+    sh:path ont:Agent.agencyId .
+
+ont:Agent_agentId_map rr:objectMap [ rr:column "agent_id" ] ;
+    rr:predicate ont:Agent.agentId .
+
+ont:Agent_agentId_shape a sh:PropertyShape ;
+    sh:minCount 1 ;
+    sh:path ont:Agent.agentId .
+
+ont:Agent_agentName_map rr:objectMap [ rr:column "agent_name" ] ;
+    rr:predicate ont:Agent.agentName .
+
+ont:Agent_channel_map rr:objectMap [ rr:column "channel" ] ;
+    rr:predicate ont:Agent.channel .
+
+ont:Agent_channel_shape a sh:PropertyShape ;
+    sh:in ( "Broker" "Captive" "Direct" ) ;
+    sh:path ont:Agent.channel .
+
+ont:Agent_map a rr:TriplesMap ;
+    rr:logicalTable [ rr:tableName "agents" ] ;
+    rr:predicateObjectMap ont:Agent_agencyId_map,
+        ont:Agent_agentId_map,
+        ont:Agent_agentName_map,
+        ont:Agent_channel_map,
+        ont:Agent_state_map ;
+    rr:subjectMap ont:Agent_subject .
+
+ont:Agent_state_map rr:objectMap [ rr:column "state" ] ;
+    rr:predicate ont:Agent.state .
+
+ont:Agent_state_shape a sh:PropertyShape ;
+    sh:in ( "CA" "FL" "IL" "NY" "TX" ) ;
+    sh:path ont:Agent.state .
+
+ont:Agent_subject rr:class ont:Agent ;
+    rr:template "urn:insurance:ont:Agent/{agent_id}" .
+
+ont:Claim.approvedAmount a owl:DatatypeProperty ;
+    rdfs:label "Approved amount" ;
+    rdfs:domain ont:Claim ;
+    rdfs:range xsd:double ;
+    skos:definition "Amount approved for payment." .
+
+ont:Claim.dateOfLoss a owl:DatatypeProperty ;
+    rdfs:label "Date of loss" ;
+    rdfs:domain ont:Claim ;
+    rdfs:range xsd:date ;
+    skos:altLabel "incident date",
+        "loss date" ;
+    skos:definition "Date the insured event occurred. Use for loss trends, not intake." .
+
+ont:Claim.paidAmount a owl:DatatypeProperty ;
+    rdfs:label "Paid amount" ;
+    rdfs:domain ont:Claim ;
+    rdfs:range xsd:double ;
+    skos:definition "Amount paid out. Zero unless the claim status is Paid." .
+
+ont:Claim.policy a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:label "Policy" ;
+    rdfs:domain ont:Claim ;
+    rdfs:range ont:Policy .
+
+ont:Claim.policyId a owl:DatatypeProperty ;
+    rdfs:label "Policy id" ;
+    rdfs:domain ont:Claim ;
+    rdfs:range xsd:string ;
+    skos:definition "Policy id of the claim (to be confirmed)." .
+
+ont:Claim.submittedAmount a owl:DatatypeProperty ;
+    rdfs:label "Submitted amount" ;
+    rdfs:domain ont:Claim ;
+    rdfs:range xsd:double ;
+    skos:altLabel "claimed amount" ;
+    skos:definition "Amount the claimant asked for." .
+
+ont:Claim_approvedAmount_map rr:objectMap [ rr:column "approved_amount" ] ;
+    rr:predicate ont:Claim.approvedAmount .
+
+ont:Claim_claimId_map rr:objectMap [ rr:column "claim_id" ] ;
+    rr:predicate ont:Claim.claimId .
+
+ont:Claim_claimId_shape a sh:PropertyShape ;
+    sh:minCount 1 ;
+    sh:path ont:Claim.claimId .
+
+ont:Claim_claimReceivedDate_map rr:objectMap [ rr:column "claim_received_date" ] ;
+    rr:predicate ont:Claim.claimReceivedDate .
+
+ont:Claim_claimStatus_map rr:objectMap [ rr:column "claim_status" ] ;
+    rr:predicate ont:Claim.claimStatus .
+
+ont:Claim_claimStatus_shape a sh:PropertyShape ;
+    sh:in ( "Approved" "Denied" "Paid" "Pending" ) ;
+    sh:path ont:Claim.claimStatus .
+
+ont:Claim_claimType_map rr:objectMap [ rr:column "claim_type" ] ;
+    rr:predicate ont:Claim.claimType .
+
+ont:Claim_claimType_shape a sh:PropertyShape ;
+    sh:in ( "Death" "Dental" "Disability" "Medical" ) ;
+    sh:path ont:Claim.claimType .
+
+ont:Claim_dateOfLoss_map rr:objectMap [ rr:column "date_of_loss" ] ;
+    rr:predicate ont:Claim.dateOfLoss .
+
+ont:Claim_denialReason_map rr:objectMap [ rr:column "denial_reason" ] ;
+    rr:predicate ont:Claim.denialReason .
+
+ont:Claim_denialReason_shape a sh:PropertyShape ;
+    sh:in ( "Late filing" "Missing documents" "Not covered" ) ;
+    sh:path ont:Claim.denialReason .
+
+ont:Claim_paidAmount_map rr:objectMap [ rr:column "paid_amount" ] ;
+    rr:predicate ont:Claim.paidAmount .
+
+ont:Claim_policyId_map rr:objectMap [ rr:column "policy_id" ] ;
+    rr:predicate ont:Claim.policyId .
+
+ont:Claim_policy_map rr:objectMap [ rr:joinCondition [ rr:child "policy_id" ;
+                    rr:parent "policy_id" ] ;
+            rr:parentTriplesMap ont:Policy_map ] ;
+    rr:predicate ont:Claim.policy .
+
+ont:Claim_subject rr:class ont:Claim ;
+    rr:template "urn:insurance:ont:Claim/{claim_id}" .
+
+ont:Claim_submittedAmount_map rr:objectMap [ rr:column "submitted_amount" ] ;
+    rr:predicate ont:Claim.submittedAmount .
+
+ont:Customer_city_map rr:objectMap [ rr:column "city" ] ;
+    rr:predicate ont:Customer.city .
+
+ont:Customer_city_shape a sh:PropertyShape ;
+    sh:in ( "Fairview" "Lakeside" "Riverton" "Springfield" ) ;
+    sh:path ont:Customer.city .
+
+ont:Customer_customerId_map rr:objectMap [ rr:column "customer_id" ] ;
+    rr:predicate ont:Customer.customerId .
+
+ont:Customer_customerId_shape a sh:PropertyShape ;
+    sh:minCount 1 ;
+    sh:path ont:Customer.customerId .
+
+ont:Customer_customerSegment_map rr:objectMap [ rr:column "customer_segment" ] ;
+    rr:predicate ont:Customer.customerSegment .
+
+ont:Customer_customerSegment_shape a sh:PropertyShape ;
+    sh:in ( "Affluent" "Retail" "Senior" "Small Business" ) ;
+    sh:path ont:Customer.customerSegment .
+
+ont:Customer_customerSince_map rr:objectMap [ rr:column "customer_since" ] ;
+    rr:predicate ont:Customer.customerSince .
+
+ont:Customer_preferredChannel_map rr:objectMap [ rr:column "preferred_channel" ] ;
+    rr:predicate ont:Customer.preferredChannel .
+
+ont:Customer_preferredChannel_shape a sh:PropertyShape ;
+    sh:in ( "Email" "Phone" "Web" ) ;
+    sh:path ont:Customer.preferredChannel .
+
+ont:Customer_state_map rr:objectMap [ rr:column "state" ] ;
+    rr:predicate ont:Customer.state .
+
+ont:Customer_state_shape a sh:PropertyShape ;
+    sh:in ( "CA" "FL" "IL" "NY" "TX" ) ;
+    sh:path ont:Customer.state .
+
+ont:Customer_subject rr:class ont:Customer ;
+    rr:template "urn:insurance:ont:Customer/{customer_id}" .
+
+ont:EmployerGroup.employeeCount a owl:DatatypeProperty ;
+    rdfs:label "Employee count" ;
+    rdfs:domain ont:EmployerGroup ;
+    rdfs:range xsd:integer ;
+    skos:definition "Number of employees at the employer." .
+
+ont:EmployerGroup.groupName a owl:DatatypeProperty ;
+    rdfs:label "Group name" ;
+    rdfs:domain ont:EmployerGroup ;
+    rdfs:range xsd:string ;
+    skos:altLabel "employer name" ;
+    skos:definition "Name of the employer." .
+
+ont:EmployerGroup_employeeCount_map rr:objectMap [ rr:column "employee_count" ] ;
+    rr:predicate ont:EmployerGroup.employeeCount .
+
+ont:EmployerGroup_groupId_map rr:objectMap [ rr:column "group_id" ] ;
+    rr:predicate ont:EmployerGroup.groupId .
+
+ont:EmployerGroup_groupId_shape a sh:PropertyShape ;
+    sh:minCount 1 ;
+    sh:path ont:EmployerGroup.groupId .
+
+ont:EmployerGroup_groupName_map rr:objectMap [ rr:column "group_name" ] ;
+    rr:predicate ont:EmployerGroup.groupName .
+
+ont:EmployerGroup_groupStatus_map rr:objectMap [ rr:column "group_status" ] ;
+    rr:predicate ont:EmployerGroup.groupStatus .
+
+ont:EmployerGroup_groupStatus_shape a sh:PropertyShape ;
+    sh:in ( "Active" "Inactive" ) ;
+    sh:path ont:EmployerGroup.groupStatus .
+
+ont:EmployerGroup_industry_map rr:objectMap [ rr:column "industry" ] ;
+    rr:predicate ont:EmployerGroup.industry .
+
+ont:EmployerGroup_industry_shape a sh:PropertyShape ;
+    sh:in ( "Healthcare" "Manufacturing" "Retail" "Technology" ) ;
+    sh:path ont:EmployerGroup.industry .
+
+ont:EmployerGroup_map a rr:TriplesMap ;
+    rr:logicalTable [ rr:tableName "employer_groups" ] ;
+    rr:predicateObjectMap ont:EmployerGroup_employeeCount_map,
+        ont:EmployerGroup_groupId_map,
+        ont:EmployerGroup_groupName_map,
+        ont:EmployerGroup_groupStatus_map,
+        ont:EmployerGroup_industry_map,
+        ont:EmployerGroup_state_map ;
+    rr:subjectMap ont:EmployerGroup_subject .
+
+ont:EmployerGroup_state_map rr:objectMap [ rr:column "state" ] ;
+    rr:predicate ont:EmployerGroup.state .
+
+ont:EmployerGroup_state_shape a sh:PropertyShape ;
+    sh:in ( "CA" "FL" "IL" "NY" "TX" ) ;
+    sh:path ont:EmployerGroup.state .
+
+ont:EmployerGroup_subject rr:class ont:EmployerGroup ;
+    rr:template "urn:insurance:ont:EmployerGroup/{group_id}" .
+
+ont:GroupPolicyMap.group a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:label "Group" ;
+    rdfs:domain ont:GroupPolicyMap ;
+    rdfs:range ont:EmployerGroup .
+
+ont:GroupPolicyMap.policy a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:label "Policy" ;
+    rdfs:domain ont:GroupPolicyMap ;
+    rdfs:range ont:Policy .
+
+ont:GroupPolicyMap_groupId_map rr:objectMap [ rr:column "group_id" ] ;
+    rr:predicate ont:GroupPolicyMap.groupId .
+
+ont:GroupPolicyMap_groupId_shape a sh:PropertyShape ;
+    sh:in ( "G00" "G01" "G02" "G03" "G04" "G05" "G06" "G07" "G08" "G09" "G10" "G11" "G12" "G13" "G14" "G15" "G16" "G17" "G18" "G19" ) ;
+    sh:minCount 1 ;
+    sh:path ont:GroupPolicyMap.groupId .
+
+ont:GroupPolicyMap_group_map rr:objectMap [ rr:joinCondition [ rr:child "group_id" ;
+                    rr:parent "group_id" ] ;
+            rr:parentTriplesMap ont:EmployerGroup_map ] ;
+    rr:predicate ont:GroupPolicyMap.group .
+
+ont:GroupPolicyMap_policyId_map rr:objectMap [ rr:column "policy_id" ] ;
+    rr:predicate ont:GroupPolicyMap.policyId .
+
+ont:GroupPolicyMap_policyId_shape a sh:PropertyShape ;
+    sh:minCount 1 ;
+    sh:path ont:GroupPolicyMap.policyId .
+
+ont:GroupPolicyMap_policy_map rr:objectMap [ rr:joinCondition [ rr:child "policy_id" ;
+                    rr:parent "policy_id" ] ;
+            rr:parentTriplesMap ont:Policy_map ] ;
+    rr:predicate ont:GroupPolicyMap.policy .
+
+ont:GroupPolicyMap_subject rr:class ont:GroupPolicyMap ;
+    rr:template "urn:insurance:ont:GroupPolicyMap/{group_id}/{policy_id}" .
+
+ont:Interaction.customer a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:label "Customer" ;
+    rdfs:domain ont:Interaction ;
+    rdfs:range ont:Customer .
+
+ont:Interaction.customerId a owl:DatatypeProperty ;
+    rdfs:label "Customer id" ;
+    rdfs:domain ont:Interaction ;
+    rdfs:range xsd:string ;
+    skos:definition "Customer id of the interaction (to be confirmed)." .
+
+ont:Interaction.handleTimeMinutes a owl:DatatypeProperty ;
+    rdfs:label "Handle time" ;
+    rdfs:domain ont:Interaction ;
+    rdfs:range xsd:double ;
+    skos:definition "Minutes spent handling the contact." .
+
+ont:Interaction_channel_map rr:objectMap [ rr:column "channel" ] ;
+    rr:predicate ont:Interaction.channel .
+
+ont:Interaction_channel_shape a sh:PropertyShape ;
+    sh:in ( "Chat" "Email" "Phone" ) ;
+    sh:path ont:Interaction.channel .
+
+ont:Interaction_customerId_map rr:objectMap [ rr:column "customer_id" ] ;
+    rr:predicate ont:Interaction.customerId .
+
+ont:Interaction_customer_map rr:objectMap [ rr:joinCondition [ rr:child "customer_id" ;
+                    rr:parent "customer_id" ] ;
+            rr:parentTriplesMap ont:Customer_map ] ;
+    rr:predicate ont:Interaction.customer .
+
+ont:Interaction_handleTimeMinutes_map rr:objectMap [ rr:column "handle_time_minutes" ] ;
+    rr:predicate ont:Interaction.handleTimeMinutes .
+
+ont:Interaction_interactionDate_map rr:objectMap [ rr:column "interaction_date" ] ;
+    rr:predicate ont:Interaction.interactionDate .
+
+ont:Interaction_interactionId_map rr:objectMap [ rr:column "interaction_id" ] ;
+    rr:predicate ont:Interaction.interactionId .
+
+ont:Interaction_interactionId_shape a sh:PropertyShape ;
+    sh:minCount 1 ;
+    sh:path ont:Interaction.interactionId .
+
+ont:Interaction_interactionType_map rr:objectMap [ rr:column "interaction_type" ] ;
+    rr:predicate ont:Interaction.interactionType .
+
+ont:Interaction_interactionType_shape a sh:PropertyShape ;
+    sh:in ( "Inbound" "Outbound" ) ;
+    sh:path ont:Interaction.interactionType .
+
+ont:Interaction_resolutionStatus_map rr:objectMap [ rr:column "resolution_status" ] ;
+    rr:predicate ont:Interaction.resolutionStatus .
+
+ont:Interaction_resolutionStatus_shape a sh:PropertyShape ;
+    sh:in ( "Escalated" "Open" "Resolved" ) ;
+    sh:path ont:Interaction.resolutionStatus .
+
+ont:Interaction_sentiment_map rr:objectMap [ rr:column "sentiment" ] ;
+    rr:predicate ont:Interaction.sentiment .
+
+ont:Interaction_sentiment_shape a sh:PropertyShape ;
+    sh:in ( "Negative" "Neutral" "Positive" ) ;
+    sh:path ont:Interaction.sentiment .
+
+ont:Interaction_subject rr:class ont:Interaction ;
+    rr:template "urn:insurance:ont:Interaction/{interaction_id}" .
+
+ont:Interaction_topic_map rr:objectMap [ rr:column "topic" ] ;
+    rr:predicate ont:Interaction.topic .
+
+ont:Interaction_topic_shape a sh:PropertyShape ;
+    sh:in ( "Billing" "Claims" "Coverage" "Enrollment" ) ;
+    sh:path ont:Interaction.topic .
+
+ont:Payment.paymentAmount a owl:DatatypeProperty ;
+    rdfs:label "Payment amount" ;
+    rdfs:domain ont:Payment ;
+    rdfs:range xsd:double ;
+    skos:definition "Amount of the transaction." ;
+    skos:scopeNote "Mixes premiums, refunds and adjustments in several statuses. Always filter on Payment.paymentType and Payment.paymentStatus." ;
+    sem:qualifiedBy ont:Payment.paymentStatus,
+        ont:Payment.paymentType .
+
+ont:Payment.policy a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:label "Policy" ;
+    rdfs:domain ont:Payment ;
+    rdfs:range ont:Policy .
+
+ont:Payment.policyId a owl:DatatypeProperty ;
+    rdfs:label "Policy id" ;
+    rdfs:domain ont:Payment ;
+    rdfs:range xsd:string ;
+    skos:definition "Policy id of the payment (to be confirmed)." .
+
+ont:Payment_paymentAmount_map rr:objectMap [ rr:column "payment_amount" ] ;
+    rr:predicate ont:Payment.paymentAmount .
+
+ont:Payment_paymentDate_map rr:objectMap [ rr:column "payment_date" ] ;
+    rr:predicate ont:Payment.paymentDate .
+
+ont:Payment_paymentId_map rr:objectMap [ rr:column "payment_id" ] ;
+    rr:predicate ont:Payment.paymentId .
+
+ont:Payment_paymentId_shape a sh:PropertyShape ;
+    sh:minCount 1 ;
+    sh:path ont:Payment.paymentId .
+
+ont:Payment_paymentMethod_map rr:objectMap [ rr:column "payment_method" ] ;
+    rr:predicate ont:Payment.paymentMethod .
+
+ont:Payment_paymentMethod_shape a sh:PropertyShape ;
+    sh:in ( "ACH" "Card" "Check" ) ;
+    sh:path ont:Payment.paymentMethod .
+
+ont:Payment_paymentStatus_map rr:objectMap [ rr:column "payment_status" ] ;
+    rr:predicate ont:Payment.paymentStatus .
+
+ont:Payment_paymentStatus_shape a sh:PropertyShape ;
+    sh:in ( "Pending" "Posted" "Returned" ) ;
+    sh:path ont:Payment.paymentStatus .
+
+ont:Payment_paymentType_map rr:objectMap [ rr:column "payment_type" ] ;
+    rr:predicate ont:Payment.paymentType .
+
+ont:Payment_paymentType_shape a sh:PropertyShape ;
+    sh:in ( "Adjustment" "Premium" "Refund" ) ;
+    sh:path ont:Payment.paymentType .
+
+ont:Payment_policyId_map rr:objectMap [ rr:column "policy_id" ] ;
+    rr:predicate ont:Payment.policyId .
+
+ont:Payment_policy_map rr:objectMap [ rr:joinCondition [ rr:child "policy_id" ;
+                    rr:parent "policy_id" ] ;
+            rr:parentTriplesMap ont:Policy_map ] ;
+    rr:predicate ont:Payment.policy .
+
+ont:Payment_subject rr:class ont:Payment ;
+    rr:template "urn:insurance:ont:Payment/{payment_id}" .
+
+ont:Policy.agent a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:label "Agent" ;
+    rdfs:domain ont:Policy ;
+    rdfs:range ont:Agent .
+
+ont:Policy.customerId a owl:DatatypeProperty ;
+    rdfs:label "Customer id" ;
+    rdfs:domain ont:Policy ;
+    rdfs:range xsd:string ;
+    skos:definition "Customer id of the policy (to be confirmed)." .
+
+ont:Policy.faceAmount a owl:DatatypeProperty ;
+    rdfs:label "Face amount" ;
+    rdfs:domain ont:Policy ;
+    rdfs:range xsd:double ;
+    skos:altLabel "coverage amount",
+        "sum insured" ;
+    skos:definition "Benefit amount the policy insures." .
+
+ont:Policy.premiumAmount a owl:DatatypeProperty ;
+    rdfs:label "Premium amount" ;
+    rdfs:domain ont:Policy ;
+    rdfs:range xsd:double ;
+    skos:definition "Contract premium per billing period, at the policy's own premium frequency. A rate, not cash received." ;
+    skos:scopeNote "Never aggregate directly, because frequencies differ. Use Policy.annualizedPremium." ;
+    sem:qualifiedBy ont:Policy.premiumFrequency .
+
+ont:Policy.product a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:label "Product" ;
+    rdfs:domain ont:Policy ;
+    rdfs:range ont:Product .
+
+ont:Policy_agentId_map rr:objectMap [ rr:column "agent_id" ] ;
+    rr:predicate ont:Policy.agentId .
+
+ont:Policy_agentId_shape a sh:PropertyShape ;
+    sh:in ( "A00" "A01" "A02" "A03" "A04" "A05" "A06" "A07" "A08" "A09" "A10" "A11" "A12" "A13" "A14" "A15" "A16" "A17" "A18" "A19" "A20" "A21" "A22" ) ;
+    sh:path ont:Policy.agentId .
+
+ont:Policy_agent_map rr:objectMap [ rr:joinCondition [ rr:child "agent_id" ;
+                    rr:parent "agent_id" ] ;
+            rr:parentTriplesMap ont:Agent_map ] ;
+    rr:predicate ont:Policy.agent .
+
+ont:Policy_customerId_map rr:objectMap [ rr:column "customer_id" ] ;
+    rr:predicate ont:Policy.customerId .
+
+ont:Policy_customer_map rr:objectMap [ rr:joinCondition [ rr:child "customer_id" ;
+                    rr:parent "customer_id" ] ;
+            rr:parentTriplesMap ont:Customer_map ] ;
+    rr:predicate ont:Policy.customer .
+
+ont:Policy_faceAmount_map rr:objectMap [ rr:column "face_amount" ] ;
+    rr:predicate ont:Policy.faceAmount .
+
+ont:Policy_issueDate_map rr:objectMap [ rr:column "issue_date" ] ;
+    rr:predicate ont:Policy.issueDate .
+
+ont:Policy_policyId_map rr:objectMap [ rr:column "policy_id" ] ;
+    rr:predicate ont:Policy.policyId .
+
+ont:Policy_policyId_shape a sh:PropertyShape ;
+    sh:minCount 1 ;
+    sh:path ont:Policy.policyId .
+
+ont:Policy_policyStatus_map rr:objectMap [ rr:column "policy_status" ] ;
+    rr:predicate ont:Policy.policyStatus .
+
+ont:Policy_policyStatus_shape a sh:PropertyShape ;
+    sh:in ( "Active" "Lapsed" "Terminated" ) ;
+    sh:path ont:Policy.policyStatus .
+
+ont:Policy_premiumAmount_map rr:objectMap [ rr:column "premium_amount" ] ;
+    rr:predicate ont:Policy.premiumAmount .
+
+ont:Policy_premiumFrequency_map rr:objectMap [ rr:column "premium_frequency" ] ;
+    rr:predicate ont:Policy.premiumFrequency .
+
+ont:Policy_premiumFrequency_shape a sh:PropertyShape ;
+    sh:in ( "Annual" "Monthly" "Quarterly" ) ;
+    sh:path ont:Policy.premiumFrequency .
+
+ont:Policy_productId_map rr:objectMap [ rr:column "product_id" ] ;
+    rr:predicate ont:Policy.productId .
+
+ont:Policy_productId_shape a sh:PropertyShape ;
+    sh:in ( "P0" "P1" "P2" "P3" "P4" "P5" "P6" "P7" ) ;
+    sh:path ont:Policy.productId .
+
+ont:Policy_product_map rr:objectMap [ rr:joinCondition [ rr:child "product_id" ;
+                    rr:parent "product_id" ] ;
+            rr:parentTriplesMap ont:Product_map ] ;
+    rr:predicate ont:Policy.product .
+
+ont:Policy_subject rr:class ont:Policy ;
+    rr:template "urn:insurance:ont:Policy/{policy_id}" .
+
+ont:Product.lineOfBusiness a owl:DatatypeProperty ;
+    rdfs:label "Line of business" ;
+    rdfs:domain ont:Product ;
+    rdfs:range xsd:string ;
+    skos:altLabel "LOB",
+        "business line" ;
+    skos:definition "Business line the product belongs to." .
+
+ont:Product.productName a owl:DatatypeProperty ;
+    rdfs:label "Product name" ;
+    rdfs:domain ont:Product ;
+    rdfs:range xsd:string ;
+    skos:altLabel "plan",
+        "product" ;
+    skos:definition "Commercial name of the product." .
+
+ont:Product_lineOfBusiness_map rr:objectMap [ rr:column "line_of_business" ] ;
+    rr:predicate ont:Product.lineOfBusiness .
+
+ont:Product_map a rr:TriplesMap ;
+    rr:logicalTable [ rr:tableName "products" ] ;
+    rr:predicateObjectMap ont:Product_lineOfBusiness_map,
+        ont:Product_productId_map,
+        ont:Product_productName_map ;
+    rr:subjectMap ont:Product_subject .
+
+ont:Product_productId_map rr:objectMap [ rr:column "product_id" ] ;
+    rr:predicate ont:Product.productId .
+
+ont:Product_productId_shape a sh:PropertyShape ;
+    sh:minCount 1 ;
+    sh:path ont:Product.productId .
+
+ont:Product_productName_map rr:objectMap [ rr:column "product_name" ] ;
+    rr:predicate ont:Product.productName .
+
+ont:Product_subject rr:class ont:Product ;
+    rr:template "urn:insurance:ont:Product/{product_id}" .
+
+ont:Agent.agencyId a owl:DatatypeProperty ;
+    rdfs:label "Agency ID" ;
+    rdfs:domain ont:Agent ;
+    rdfs:range xsd:string ;
+    skos:definition "Agency the agent works for." .
+
+ont:Agent.channel a owl:DatatypeProperty ;
+    rdfs:label "Agent channel" ;
+    rdfs:domain ont:Agent ;
+    rdfs:range xsd:string ;
+    skos:definition "Distribution channel the agent sells through." .
+
+ont:Agent.state a owl:DatatypeProperty ;
+    rdfs:label "Agent state" ;
+    rdfs:domain ont:Agent ;
+    rdfs:range xsd:string ;
+    skos:definition "US state where the agent operates." .
+
+ont:Claim.claimReceivedDate a owl:DatatypeProperty ;
+    rdfs:label "Claim received date" ;
+    rdfs:domain ont:Claim ;
+    rdfs:range xsd:date ;
+    skos:altLabel "filed date",
+        "received date",
+        "reported date" ;
+    skos:definition "Date the claim entered the system. Use for intake and workload trends." .
+
+ont:Claim.claimStatus a owl:DatatypeProperty ;
+    rdfs:label "Claim status" ;
+    rdfs:domain ont:Claim ;
+    rdfs:range xsd:string ;
+    skos:definition "Current processing outcome of the claim." .
+
+ont:Claim.claimType a owl:DatatypeProperty ;
+    rdfs:label "Claim type" ;
+    rdfs:domain ont:Claim ;
+    rdfs:range xsd:string ;
+    skos:definition "Kind of insured event the claim is for." .
+
+ont:Claim.denialReason a owl:DatatypeProperty ;
+    rdfs:label "Denial reason" ;
+    rdfs:domain ont:Claim ;
+    rdfs:range xsd:string ;
+    skos:definition "Why the claim was denied. Empty unless denied." .
+
+ont:Customer.city a owl:DatatypeProperty ;
+    rdfs:label "Customer city" ;
+    rdfs:domain ont:Customer ;
+    rdfs:range xsd:string ;
+    skos:definition "City where the customer lives." .
+
+ont:Customer.customerSegment a owl:DatatypeProperty ;
+    rdfs:label "Customer segment" ;
+    rdfs:domain ont:Customer ;
+    rdfs:range xsd:string ;
+    skos:definition "Marketing segment the customer belongs to." .
+
+ont:Customer.customerSince a owl:DatatypeProperty ;
+    rdfs:label "Customer since" ;
+    rdfs:domain ont:Customer ;
+    rdfs:range xsd:date ;
+    skos:definition "Date the person became a customer." .
+
+ont:Customer.preferredChannel a owl:DatatypeProperty ;
+    rdfs:label "Preferred channel" ;
+    rdfs:domain ont:Customer ;
+    rdfs:range xsd:string ;
+    skos:definition "Contact channel the customer prefers." .
+
+ont:Customer.state a owl:DatatypeProperty ;
+    rdfs:label "Customer state" ;
+    rdfs:domain ont:Customer ;
+    rdfs:range xsd:string ;
+    skos:definition "US state where the customer lives." .
+
+ont:Customer_map a rr:TriplesMap ;
+    rr:logicalTable [ rr:tableName "customers" ] ;
+    rr:predicateObjectMap ont:Customer_city_map,
+        ont:Customer_customerId_map,
+        ont:Customer_customerSegment_map,
+        ont:Customer_customerSince_map,
+        ont:Customer_preferredChannel_map,
+        ont:Customer_state_map ;
+    rr:subjectMap ont:Customer_subject .
+
+ont:EmployerGroup.groupStatus a owl:DatatypeProperty ;
+    rdfs:label "Group status" ;
+    rdfs:domain ont:EmployerGroup ;
+    rdfs:range xsd:string ;
+    skos:definition "Whether the group account is active." .
+
+ont:EmployerGroup.industry a owl:DatatypeProperty ;
+    rdfs:label "Industry" ;
+    rdfs:domain ont:EmployerGroup ;
+    rdfs:range xsd:string ;
+    skos:definition "Industry the employer operates in." .
+
+ont:EmployerGroup.state a owl:DatatypeProperty ;
+    rdfs:label "Group state" ;
+    rdfs:domain ont:EmployerGroup ;
+    rdfs:range xsd:string ;
+    skos:definition "US state where the employer is based." .
+
+ont:Interaction.channel a owl:DatatypeProperty ;
+    rdfs:label "Interaction channel" ;
+    rdfs:domain ont:Interaction ;
+    rdfs:range xsd:string ;
+    skos:definition "Channel used for the contact." .
+
+ont:Interaction.interactionDate a owl:DatatypeProperty ;
+    rdfs:label "Interaction date" ;
+    rdfs:domain ont:Interaction ;
+    rdfs:range xsd:date ;
+    skos:definition "Date of the contact." .
+
+ont:Interaction.interactionType a owl:DatatypeProperty ;
+    rdfs:label "Interaction type" ;
+    rdfs:domain ont:Interaction ;
+    rdfs:range xsd:string ;
+    skos:definition "Whether the customer or the company started the contact." .
+
+ont:Interaction.resolutionStatus a owl:DatatypeProperty ;
+    rdfs:label "Resolution status" ;
+    rdfs:domain ont:Interaction ;
+    rdfs:range xsd:string ;
+    skos:definition "Whether the issue was resolved." .
+
+ont:Interaction.sentiment a owl:DatatypeProperty ;
+    rdfs:label "Sentiment" ;
+    rdfs:domain ont:Interaction ;
+    rdfs:range xsd:string ;
+    skos:definition "Customer sentiment detected in the contact." .
+
+ont:Interaction.topic a owl:DatatypeProperty ;
+    rdfs:label "Topic" ;
+    rdfs:domain ont:Interaction ;
+    rdfs:range xsd:string ;
+    skos:definition "What the contact was about." .
+
+ont:Payment.paymentDate a owl:DatatypeProperty ;
+    rdfs:label "Payment date" ;
+    rdfs:domain ont:Payment ;
+    rdfs:range xsd:date ;
+    skos:definition "Date of the transaction." .
+
+ont:Payment.paymentMethod a owl:DatatypeProperty ;
+    rdfs:label "Payment method" ;
+    rdfs:domain ont:Payment ;
+    rdfs:range xsd:string ;
+    skos:definition "How the payment was made." .
+
+ont:Policy.agentId a owl:DatatypeProperty ;
+    rdfs:label "Agent id" ;
+    rdfs:domain ont:Policy ;
+    rdfs:range xsd:string ;
+    skos:definition "Agent id of the policy (to be confirmed)." .
+
+ont:Policy.customer a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:label "Customer" ;
+    rdfs:domain ont:Policy ;
+    rdfs:range ont:Customer .
+
+ont:Policy.issueDate a owl:DatatypeProperty ;
+    rdfs:label "Issue date" ;
+    rdfs:domain ont:Policy ;
+    rdfs:range xsd:date ;
+    skos:definition "Date the policy was sold and issued." .
+
+ont:Policy.productId a owl:DatatypeProperty ;
+    rdfs:label "Product id" ;
+    rdfs:domain ont:Policy ;
+    rdfs:range xsd:string ;
+    skos:definition "Product id of the policy (to be confirmed)." .
+
+ont:Agent.agentId a owl:DatatypeProperty ;
+    rdfs:label "Agent ID" ;
+    rdfs:domain ont:Agent ;
+    rdfs:range xsd:string ;
+    skos:definition "Identifier of the agent." .
+
+ont:Claim.claimId a owl:DatatypeProperty ;
+    rdfs:label "Claim ID" ;
+    rdfs:domain ont:Claim ;
+    rdfs:range xsd:string ;
+    skos:definition "Identifier of the claim." .
+
+ont:Customer.customerId a owl:DatatypeProperty ;
+    rdfs:label "Customer ID" ;
+    rdfs:domain ont:Customer ;
+    rdfs:range xsd:string ;
+    skos:definition "Identifier of the customer." .
+
+ont:EmployerGroup.groupId a owl:DatatypeProperty ;
+    rdfs:label "Group ID" ;
+    rdfs:domain ont:EmployerGroup ;
+    rdfs:range xsd:string ;
+    skos:definition "Identifier of the employer group." .
+
+ont:GroupPolicyMap.groupId a owl:DatatypeProperty ;
+    rdfs:label "Linked group ID" ;
+    rdfs:domain ont:GroupPolicyMap ;
+    rdfs:range xsd:string ;
+    skos:definition "Employer group side of the link." .
+
+ont:GroupPolicyMap.policyId a owl:DatatypeProperty ;
+    rdfs:label "Linked policy ID" ;
+    rdfs:domain ont:GroupPolicyMap ;
+    rdfs:range xsd:string ;
+    skos:definition "Policy side of the link." .
+
+ont:Interaction.interactionId a owl:DatatypeProperty ;
+    rdfs:label "Interaction ID" ;
+    rdfs:domain ont:Interaction ;
+    rdfs:range xsd:string ;
+    skos:definition "Identifier of the interaction." .
+
+ont:Payment.paymentId a owl:DatatypeProperty ;
+    rdfs:label "Payment ID" ;
+    rdfs:domain ont:Payment ;
+    rdfs:range xsd:string ;
+    skos:definition "Identifier of the payment transaction." .
+
+ont:Payment.paymentStatus a owl:DatatypeProperty ;
+    rdfs:label "Payment status" ;
+    rdfs:domain ont:Payment ;
+    rdfs:range xsd:string ;
+    skos:definition "Processing status. Posted means the cash was actually collected." .
+
+ont:Payment.paymentType a owl:DatatypeProperty ;
+    rdfs:label "Payment type" ;
+    rdfs:domain ont:Payment ;
+    rdfs:range xsd:string ;
+    skos:definition "Whether the transaction is a premium, refund or adjustment." .
+
+ont:Policy.policyId a owl:DatatypeProperty ;
+    rdfs:label "Policy ID" ;
+    rdfs:domain ont:Policy ;
+    rdfs:range xsd:string ;
+    skos:definition "Identifier of the policy." .
+
+ont:Policy.policyStatus a owl:DatatypeProperty ;
+    rdfs:label "Policy status" ;
+    rdfs:domain ont:Policy ;
+    rdfs:range xsd:string ;
+    skos:definition "Current contract status. Active means in force." .
+
+ont:Policy.premiumFrequency a owl:DatatypeProperty ;
+    rdfs:label "Premium frequency" ;
+    rdfs:domain ont:Policy ;
+    rdfs:range xsd:string ;
+    skos:definition "How often the premium amount is due." .
+
+ont:Policy_map a rr:TriplesMap ;
+    rr:logicalTable [ rr:tableName "policies" ] ;
+    rr:predicateObjectMap ont:Policy_agentId_map,
+        ont:Policy_agent_map,
+        ont:Policy_customerId_map,
+        ont:Policy_customer_map,
+        ont:Policy_faceAmount_map,
+        ont:Policy_issueDate_map,
+        ont:Policy_policyId_map,
+        ont:Policy_policyStatus_map,
+        ont:Policy_premiumAmount_map,
+        ont:Policy_premiumFrequency_map,
+        ont:Policy_productId_map,
+        ont:Policy_product_map ;
+    rr:subjectMap ont:Policy_subject .
+
+ont:Product.productId a owl:DatatypeProperty ;
+    rdfs:label "Product ID" ;
+    rdfs:domain ont:Product ;
+    rdfs:range xsd:string ;
+    skos:definition "Identifier of the product." .
+
+ont:GroupPolicyMap a owl:Class,
+        sem:Entity ;
+    rdfs:label "Group policy link" ;
+    owl:hasKey ( ont:GroupPolicyMap.groupId ont:GroupPolicyMap.policyId ) ;
+    skos:definition "Links an employer group to a policy it sponsors. Many-to-many; most policies are individual and have no link." .
+
+ont:Product a owl:Class,
+        sem:Entity ;
+    rdfs:label "Product" ;
+    owl:hasKey ( ont:Product.productId ) ;
+    skos:definition "An insurance product that policies are sold under." .
+
+ont:Agent a owl:Class,
+        sem:Entity ;
+    rdfs:label "Agent" ;
+    owl:hasKey ( ont:Agent.agentId ) ;
+    skos:altLabel "broker",
+        "producer",
+        "salesperson" ;
+    skos:definition "A salesperson or broker who sells policies." .
+
+ont:EmployerGroup a owl:Class,
+        sem:Entity ;
+    rdfs:label "Employer group" ;
+    owl:hasKey ( ont:EmployerGroup.groupId ) ;
+    skos:altLabel "account",
+        "employer",
+        "group" ;
+    skos:definition "An employer that sponsors group policies for its employees." .
+
+ont:Payment a owl:Class,
+        sem:Entity ;
+    rdfs:label "Payment" ;
+    owl:hasKey ( ont:Payment.paymentId ) ;
+    skos:altLabel "payment transaction" ;
+    skos:definition "A single cash transaction on a policy." ;
+    sem:timeProperty ont:Payment.paymentDate .
+
+ont:Customer a owl:Class,
+        sem:Entity ;
+    rdfs:label "Customer" ;
+    owl:hasKey ( ont:Customer.customerId ) ;
+    skos:altLabel "client",
+        "insured",
+        "member",
+        "policyholder" ;
+    skos:definition "A person who holds one or more insurance policies." ;
+    sem:timeProperty ont:Customer.customerSince .
+
+ont:Interaction a owl:Class,
+        sem:Entity ;
+    rdfs:label "Interaction" ;
+    owl:hasKey ( ont:Interaction.interactionId ) ;
+    skos:altLabel "case",
+        "contact",
+        "service call" ;
+    skos:definition "One customer service contact: a call, chat, email or case." ;
+    sem:timeProperty ont:Interaction.interactionDate .
+
+ont:Claim a owl:Class,
+        sem:Entity ;
+    rdfs:label "Claim" ;
+    owl:hasKey ( ont:Claim.claimId ) ;
+    skos:definition "A request for payment under a policy after an insured event." ;
+    sem:timeProperty ont:Claim.claimReceivedDate .
+
+ont:Policy a owl:Class,
+        sem:Entity ;
+    rdfs:label "Policy" ;
+    owl:hasKey ( ont:Policy.policyId ) ;
+    skos:altLabel "contract" ;
+    skos:definition "An insurance contract sold by an agent to a customer for one product." ;
+    skos:scopeNote "Status is a snapshot as of the data extract. There is no status history, so 'active as of last year' cannot be answered." ;
+    sem:timeProperty ont:Policy.issueDate .
+

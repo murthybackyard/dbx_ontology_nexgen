@@ -1,0 +1,148 @@
+{
+  "tables": {
+    "customers": {
+      "label": "Customer", "definition": "A person who holds one or more insurance policies.",
+      "synonyms": ["member", "insured", "client", "policyholder"], "time_property": "customer_since",
+      "properties": {
+        "customer_id": {"label": "Customer ID", "definition": "Identifier of the customer."},
+        "customer_segment": {"label": "Customer segment", "definition": "Marketing segment the customer belongs to."},
+        "state": {"label": "Customer state", "definition": "US state where the customer lives."},
+        "city": {"label": "Customer city", "definition": "City where the customer lives."},
+        "preferred_channel": {"label": "Preferred channel", "definition": "Contact channel the customer prefers."},
+        "customer_since": {"label": "Customer since", "definition": "Date the person became a customer."}
+      }
+    },
+    "policies": {
+      "label": "Policy", "definition": "An insurance contract sold by an agent to a customer for one product.",
+      "synonyms": ["contract"], "time_property": "issue_date",
+      "note": "Status is a snapshot as of the data extract. There is no status history, so 'active as of last year' cannot be answered.",
+      "properties": {
+        "policy_id": {"label": "Policy ID", "definition": "Identifier of the policy."},
+        "policy_status": {"label": "Policy status", "definition": "Current contract status. Active means in force."},
+        "issue_date": {"label": "Issue date", "definition": "Date the policy was sold and issued."},
+        "premium_amount": {"label": "Premium amount", "definition": "Contract premium per billing period, at the policy's own premium frequency. A rate, not cash received.",
+          "qualified_by": ["premium_frequency"], "note": "Never aggregate directly, because frequencies differ. Use Policy.annualizedPremium."},
+        "premium_frequency": {"label": "Premium frequency", "definition": "How often the premium amount is due."},
+        "face_amount": {"label": "Face amount", "definition": "Benefit amount the policy insures.", "synonyms": ["sum insured", "coverage amount"]}
+      }
+    },
+    "products": {
+      "label": "Product", "definition": "An insurance product that policies are sold under.",
+      "properties": {
+        "product_id": {"label": "Product ID", "definition": "Identifier of the product."},
+        "product_name": {"label": "Product name", "definition": "Commercial name of the product.", "synonyms": ["product", "plan"]},
+        "line_of_business": {"label": "Line of business", "definition": "Business line the product belongs to.", "synonyms": ["LOB", "business line"]}
+      }
+    },
+    "agents": {
+      "label": "Agent", "definition": "A salesperson or broker who sells policies.", "synonyms": ["broker", "producer", "salesperson"],
+      "properties": {
+        "agent_id": {"label": "Agent ID", "definition": "Identifier of the agent."},
+        "agent_name": {"label": "Agent name", "definition": "Full name of the agent."},
+        "agency_id": {"label": "Agency ID", "definition": "Agency the agent works for."},
+        "state": {"label": "Agent state", "definition": "US state where the agent operates."},
+        "channel": {"label": "Agent channel", "definition": "Distribution channel the agent sells through."}
+      }
+    },
+    "claims": {
+      "label": "Claim", "definition": "A request for payment under a policy after an insured event.",
+      "time_property": "claim_received_date",
+      "properties": {
+        "claim_id": {"label": "Claim ID", "definition": "Identifier of the claim."},
+        "claim_type": {"label": "Claim type", "definition": "Kind of insured event the claim is for."},
+        "claim_status": {"label": "Claim status", "definition": "Current processing outcome of the claim."},
+        "claim_received_date": {"label": "Claim received date", "definition": "Date the claim entered the system. Use for intake and workload trends.", "synonyms": ["filed date", "received date", "reported date"]},
+        "date_of_loss": {"label": "Date of loss", "definition": "Date the insured event occurred. Use for loss trends, not intake.", "synonyms": ["loss date", "incident date"]},
+        "denial_reason": {"label": "Denial reason", "definition": "Why the claim was denied. Empty unless denied."},
+        "submitted_amount": {"label": "Submitted amount", "definition": "Amount the claimant asked for.", "synonyms": ["claimed amount"]},
+        "approved_amount": {"label": "Approved amount", "definition": "Amount approved for payment."},
+        "paid_amount": {"label": "Paid amount", "definition": "Amount paid out. Zero unless the claim status is Paid."}
+      }
+    },
+    "payments": {
+      "label": "Payment", "definition": "A single cash transaction on a policy.", "synonyms": ["payment transaction"],
+      "time_property": "payment_date",
+      "properties": {
+        "payment_id": {"label": "Payment ID", "definition": "Identifier of the payment transaction."},
+        "payment_date": {"label": "Payment date", "definition": "Date of the transaction."},
+        "payment_amount": {"label": "Payment amount", "definition": "Amount of the transaction.",
+          "qualified_by": ["payment_type", "payment_status"], "note": "Mixes premiums, refunds and adjustments in several statuses. Always filter on Payment.paymentType and Payment.paymentStatus."},
+        "payment_type": {"label": "Payment type", "definition": "Whether the transaction is a premium, refund or adjustment."},
+        "payment_status": {"label": "Payment status", "definition": "Processing status. Posted means the cash was actually collected."},
+        "payment_method": {"label": "Payment method", "definition": "How the payment was made."}
+      }
+    },
+    "interactions": {
+      "label": "Interaction", "definition": "One customer service contact: a call, chat, email or case.",
+      "synonyms": ["service call", "contact", "case"], "time_property": "interaction_date",
+      "properties": {
+        "interaction_id": {"label": "Interaction ID", "definition": "Identifier of the interaction."},
+        "interaction_date": {"label": "Interaction date", "definition": "Date of the contact."},
+        "interaction_type": {"label": "Interaction type", "definition": "Whether the customer or the company started the contact."},
+        "topic": {"label": "Topic", "definition": "What the contact was about."},
+        "channel": {"label": "Interaction channel", "definition": "Channel used for the contact."},
+        "resolution_status": {"label": "Resolution status", "definition": "Whether the issue was resolved."},
+        "sentiment": {"label": "Sentiment", "definition": "Customer sentiment detected in the contact."},
+        "handle_time_minutes": {"label": "Handle time", "definition": "Minutes spent handling the contact."}
+      }
+    },
+    "employer_groups": {
+      "label": "Employer group", "definition": "An employer that sponsors group policies for its employees.", "synonyms": ["group", "account", "employer"],
+      "properties": {
+        "group_id": {"label": "Group ID", "definition": "Identifier of the employer group."},
+        "group_name": {"label": "Group name", "definition": "Name of the employer.", "synonyms": ["employer name"]},
+        "industry": {"label": "Industry", "definition": "Industry the employer operates in."},
+        "employee_count": {"label": "Employee count", "definition": "Number of employees at the employer."},
+        "state": {"label": "Group state", "definition": "US state where the employer is based."},
+        "group_status": {"label": "Group status", "definition": "Whether the group account is active."}
+      }
+    },
+    "group_policy_map": {
+      "label": "Group policy link", "definition": "Links an employer group to a policy it sponsors. Many-to-many; most policies are individual and have no link.",
+      "time_property": null,
+      "properties": {
+        "group_id": {"label": "Linked group ID", "definition": "Employer group side of the link."},
+        "policy_id": {"label": "Linked policy ID", "definition": "Policy side of the link."}
+      }
+    }
+  },
+  "computed_properties": [
+    {"ref": "Policy.annualizedPremium", "label": "Annualized premium", "datatype": "double",
+     "definition": "Contract premium normalized to one year: monthly x 12, quarterly x 4, annual x 1.",
+     "synonyms": ["annual premium", "normalized premium", "premium run-rate"],
+     "expression": "CASE WHEN Policy.premiumFrequency = 'Monthly' THEN Policy.premiumAmount * 12 WHEN Policy.premiumFrequency = 'Quarterly' THEN Policy.premiumAmount * 4 WHEN Policy.premiumFrequency = 'Annual' THEN Policy.premiumAmount ELSE 0 END"},
+    {"ref": "Claim.reportingLagDays", "label": "Reporting lag (days)", "datatype": "integer",
+     "definition": "Days between the insured event and the claim being received.",
+     "expression": "DATEDIFF(Claim.claimReceivedDate, Claim.dateOfLoss)"}
+  ],
+  "segments": [
+    {"name": "ActivePolicy", "label": "Active policy", "definition": "A policy that is in force as of the data extract.", "base": "Policy",
+     "synonyms": ["in force", "in-force policy", "active contract"], "all": [{"property": "Policy.policyStatus", "in": ["Active"]}]},
+    {"name": "ActiveCustomer", "label": "Active customer", "definition": "A customer with at least one active policy.", "base": "Customer",
+     "all": [{"has": "ActivePolicy", "via": "Policy.customer"}]}
+  ],
+  "metrics": [
+    {"name": "policyCount", "label": "Policies", "kind": "atomic", "grain": "Policy", "aggregation": "count",
+     "definition": "Number of policies. Over an issue period this is policies sold.", "synonyms": ["policies sold", "policy count"]},
+    {"name": "activePolicyCount", "label": "Active policies", "kind": "atomic", "grain": "Policy", "aggregation": "count",
+     "filter": "Policy.policyStatus = 'Active'", "definition": "Number of policies in force as of the data extract."},
+    {"name": "annualizedPremium", "label": "Total annualized premium", "kind": "atomic", "grain": "Policy", "aggregation": "sum", "unit": "USD",
+     "expression": "Policy.annualizedPremium", "definition": "Sum of contract premium normalized to one year. Expected revenue, not cash collected."},
+    {"name": "customerCount", "label": "Customers", "kind": "atomic", "grain": "Customer", "aggregation": "count", "definition": "Number of distinct customers."},
+    {"name": "activeCustomerCount", "label": "Active customers", "kind": "atomic", "grain": "Policy", "aggregation": "count_distinct",
+     "expression": "Customer.customerId", "filter": "Policy.policyStatus = 'Active'", "definition": "Number of distinct customers with at least one active policy."},
+    {"name": "claimCount", "label": "Claims", "kind": "atomic", "grain": "Claim", "aggregation": "count", "definition": "Number of claims received."},
+    {"name": "deniedClaimCount", "label": "Denied claims", "kind": "atomic", "grain": "Claim", "aggregation": "count",
+     "filter": "Claim.claimStatus = 'Denied'", "definition": "Number of claims that were denied."},
+    {"name": "claimDenialRate", "label": "Claim denial rate", "kind": "derived", "formula": "deniedClaimCount / claimCount",
+     "definition": "Share of claims that were denied, from 0 to 1.", "synonyms": ["denial rate", "rejection rate"]},
+    {"name": "paidClaimAmount", "label": "Paid claim amount", "kind": "atomic", "grain": "Claim", "aggregation": "sum", "unit": "USD",
+     "expression": "Claim.paidAmount", "definition": "Total amount paid out on claims."},
+    {"name": "postedPremiumReceipts", "label": "Posted premium receipts", "kind": "atomic", "grain": "Payment", "aggregation": "sum", "unit": "USD",
+     "expression": "Payment.paymentAmount", "filter": "Payment.paymentType = 'Premium' AND Payment.paymentStatus = 'Posted'",
+     "definition": "Premium cash actually collected. Excludes refunds, adjustments and payments that are not posted.", "synonyms": ["cash collected", "collected premium", "premium receipts"]},
+    {"name": "interactionCount", "label": "Interactions", "kind": "atomic", "grain": "Interaction", "aggregation": "count", "definition": "Number of customer service interactions."},
+    {"name": "averageHandleTime", "label": "Average handle time", "kind": "atomic", "grain": "Interaction", "aggregation": "avg", "unit": "minutes",
+     "expression": "Interaction.handleTimeMinutes", "definition": "Average minutes spent per interaction.", "synonyms": ["AHT"]}
+  ]
+}

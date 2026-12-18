@@ -1,0 +1,27 @@
+@prefix sem:  <urn:ontoengine:sem#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# The one custom vocabulary in the framework. W3C has no standard for analytical metrics,
+# so this fills that gap. Classes, properties, keys, joins, synonyms, constraints and
+# provenance use OWL 2, R2RML, SKOS, SHACL and PROV-O.
+
+<urn:ontoengine:sem> a owl:Ontology ; rdfs:label "Semantic metric vocabulary" .
+
+sem:Entity  a owl:Class ; rdfs:comment "A business class backed by a table. One individual = one row." .
+sem:Segment a owl:Class ; rdfs:comment "A defined class (owl:equivalentClass) that names a subset of an Entity." .
+sem:Metric  a owl:Class ; rdfs:comment "An aggregate measure." .
+sem:AtomicMetric  a owl:Class ; rdfs:subClassOf sem:Metric ; rdfs:comment "One aggregation at the grain of one Entity." .
+sem:DerivedMetric a owl:Class ; rdfs:subClassOf sem:Metric ; rdfs:comment "Arithmetic over other metrics, possibly at different grains." .
+
+sem:grain        a owl:ObjectProperty   ; rdfs:domain sem:AtomicMetric ; rdfs:comment "Entity whose rows are aggregated." .
+sem:timeProperty a owl:ObjectProperty   ; rdfs:comment "Date used for time filters and trends." .
+sem:aggregation  a owl:DatatypeProperty ; rdfs:range xsd:string .
+sem:expression   a owl:DatatypeProperty ; rdfs:range xsd:string ; rdfs:comment "Row-level expression over ontology properties, never over columns." .
+sem:filter       a owl:DatatypeProperty ; rdfs:range xsd:string .
+sem:formula      a owl:DatatypeProperty ; rdfs:range xsd:string ; rdfs:comment "Arithmetic over metric names." .
+sem:unit         a owl:DatatypeProperty ; rdfs:range xsd:string .
+sem:status       a owl:DatatypeProperty ; rdfs:range xsd:string .
+sem:derivedAs    a owl:AnnotationProperty ; rdfs:comment "Row-level expression computing a property that has no column." .
+sem:qualifiedBy  a owl:AnnotationProperty ; rdfs:comment "Aggregating this property is meaningless unless these properties are also used." .

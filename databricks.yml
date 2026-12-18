@@ -1,0 +1,31 @@
+bundle:
+  name: ontology-nexgen
+
+variables:
+  catalog: {description: Catalog with the business tables, default: genie_ontology}
+  schema: {description: Schema with the business tables, default: insurance_demo}
+  meta_schema: {description: Schema for ontology versions proposals and query log, default: ontology_meta}
+  llm_endpoint: {description: Model Serving chat endpoint, default: databricks-claude-opus-5-5}
+
+targets:
+  dev:
+    mode: development
+    default: true
+
+resources:
+  jobs:
+    ontology_agent:
+      name: ontology-agent
+      description: Proposes ontology changes from catalog drift and repeated questions. Never publishes them.
+      schedule:
+        quartz_cron_expression: "0 0 6 * * ?"
+        timezone_id: UTC
+        pause_status: PAUSED
+      parameters:
+        - {name: catalog, default: "${var.catalog}"}
+        - {name: schema, default: "${var.schema}"}
+        - {name: meta_schema, default: "${var.meta_schema}"}
+        - {name: llm_endpoint, default: "${var.llm_endpoint}"}
+      tasks:
+        - task_key: propose
+          notebook_task: {notebook_path: notebooks/03_agent_propose.py}

@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ontoengine"
+version = "0.1.0"
+description = "AI-driven, standards-based (OWL / R2RML / SHACL) ontology engineering and semantic query framework for Databricks"
+requires-python = ">=3.10"
+dependencies = ["rdflib>=7.0", "pyshacl>=0.26", "sqlglot>=25", "requests"]
+
+[project.optional-dependencies]
+databricks = ["databricks-sdk"]
+local = ["duckdb>=1.0", "pytest", "pytest-xdist"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+ontoengine = ["resources/*.ttl"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "examples/insurance"]

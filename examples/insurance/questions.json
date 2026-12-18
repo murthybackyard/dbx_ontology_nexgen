@@ -1,0 +1,49 @@
+[
+  {"question": "What is total annualized premium by line of business this year?",
+   "plan": {"metrics": ["annualizedPremium"], "dimensions": [{"property": "Product.lineOfBusiness"}], "time": {"range": "this_year"}}},
+  {"question": "How many active and lapsed policies do we have by product?",
+   "plan": {"metrics": ["activePolicyCount", "lapsed"], "dimensions": [{"property": "Product.productName"}], "adhoc_metrics": [
+     {"name": "lapsed", "label": "Lapsed policies", "definition": "Number of policies that lapsed.", "kind": "atomic", "grain": "Policy", "aggregation": "count", "filter": "Policy.policyStatus = 'Lapsed'"}]}},
+  {"question": "Which 5 agents sold the most policies this year, and what is their annualized premium?",
+   "plan": {"metrics": ["policyCount", "annualizedPremium"], "dimensions": [{"property": "Agent.agentName"}], "time": {"range": "this_year"},
+     "order_by": [{"by": "policyCount", "desc": true}], "limit": 5}},
+  {"question": "What is our claim denial rate by product last quarter?",
+   "plan": {"metrics": ["claimDenialRate"], "dimensions": [{"property": "Product.productName"}], "time": {"range": "last_quarter"}}},
+  {"question": "What were the denial reasons last quarter and how many claims did each have?",
+   "plan": {"metrics": ["deniedClaimCount"], "dimensions": [{"property": "Claim.denialReason"}], "filters": [{"property": "Claim.claimStatus", "op": "=", "value": "Denied"}], "time": {"range": "last_quarter"}}},
+  {"question": "Show the number of claims received in November 2026 next to the number of losses that occurred in November 2026.",
+   "plan": {"metrics": ["claimCount", "losses"], "time": {"start": "2026-11-01", "end": "2026-11-30"}, "adhoc_metrics": [
+     {"name": "losses", "label": "Losses", "definition": "Claims counted by date of loss.", "kind": "atomic", "grain": "Claim", "aggregation": "count", "time_property": "Claim.dateOfLoss"}]}},
+  {"question": "How much premium was posted, pending and returned last month?",
+   "plan": {"metrics": ["postedPremiumReceipts", "pending", "returned"], "time": {"range": "last_month"}, "adhoc_metrics": [
+     {"name": "pending", "label": "Pending premium", "definition": "Premium payments still pending.", "kind": "atomic", "grain": "Payment", "aggregation": "sum", "expression": "Payment.paymentAmount", "filter": "Payment.paymentType = 'Premium' AND Payment.paymentStatus = 'Pending'"},
+     {"name": "returned", "label": "Returned premium", "definition": "Premium payments that were returned.", "kind": "atomic", "grain": "Payment", "aggregation": "sum", "expression": "Payment.paymentAmount", "filter": "Payment.paymentType = 'Premium' AND Payment.paymentStatus = 'Returned'"}]}},
+  {"question": "What is our average posted premium receipt by payment method?",
+   "plan": {"metrics": ["avgReceipt"], "dimensions": [{"property": "Payment.paymentMethod"}], "adhoc_metrics": [
+     {"name": "avgReceipt", "label": "Average premium receipt", "definition": "Average posted premium payment.", "kind": "atomic", "grain": "Payment", "aggregation": "avg", "expression": "Payment.paymentAmount", "filter": "Payment.paymentType = 'Premium' AND Payment.paymentStatus = 'Posted'"}]}},
+  {"question": "How many active customers do we have by customer segment and state?",
+   "plan": {"metrics": ["activeCustomerCount"], "dimensions": [{"property": "Customer.customerSegment"}, {"property": "Customer.state"}]}},
+  {"question": "What is the negative sentiment rate on billing interactions and on claims interactions?",
+   "plan": {"metrics": ["negRate"], "dimensions": [{"property": "Interaction.topic"}], "filters": [{"property": "Interaction.topic", "op": "in", "value": ["Billing", "Claims"]}], "adhoc_metrics": [
+     {"name": "neg", "label": "Negative interactions", "definition": "Interactions with negative sentiment.", "kind": "atomic", "grain": "Interaction", "aggregation": "count", "filter": "Interaction.sentiment = 'Negative'"},
+     {"name": "negRate", "label": "Negative sentiment rate", "definition": "Share of interactions with negative sentiment.", "kind": "derived", "formula": "neg / interactionCount"}]}},
+  {"question": "What is the resolution rate by topic this quarter, worst first?",
+   "plan": {"metrics": ["resolutionRate"], "dimensions": [{"property": "Interaction.topic"}], "time": {"range": "this_quarter"}, "order_by": [{"by": "resolutionRate", "desc": false}], "adhoc_metrics": [
+     {"name": "resolved", "label": "Resolved interactions", "definition": "Interactions that were resolved.", "kind": "atomic", "grain": "Interaction", "aggregation": "count", "filter": "Interaction.resolutionStatus = 'Resolved'"},
+     {"name": "resolutionRate", "label": "Resolution rate", "definition": "Share of interactions resolved.", "kind": "derived", "formula": "resolved / interactionCount"}]}},
+  {"question": "How many policies does each industry have through its employer groups?",
+   "plan": {"metrics": ["policyCount"], "dimensions": [{"property": "EmployerGroup.industry"}]}},
+  {"question": "What is the loss ratio (paid claims over annualized premium) by line of business?",
+   "plan": {"metrics": ["lossRatio"], "dimensions": [{"property": "Product.lineOfBusiness"}], "adhoc_metrics": [
+     {"name": "lossRatio", "label": "Loss ratio", "definition": "Paid claims divided by annualized premium.", "kind": "derived", "formula": "paidClaimAmount / annualizedPremium"}]}},
+  {"question": "What is the median number of days between a loss and the claim being received, by claim type?",
+   "plan": {"metrics": ["medianLag"], "dimensions": [{"property": "Claim.claimType"}], "adhoc_metrics": [
+     {"name": "medianLag", "label": "Median reporting lag", "definition": "Median days from loss to receipt.", "kind": "atomic", "grain": "Claim", "aggregation": "median", "expression": "Claim.reportingLagDays"}]}},
+  {"question": "How many customers have never had a claim, by state?",
+   "plan": {"metrics": ["customerCount"], "dimensions": [{"property": "Customer.state"}], "filters": [{"exists": "Claim", "negate": true}]}},
+  {"question": "By what percentage did posted premium receipts change this year compared with last year?",
+   "plan": {"metrics": ["growth"], "adhoc_metrics": [
+     {"name": "cur", "label": "This year", "definition": "Receipts this year.", "kind": "restricted", "base": "postedPremiumReceipts", "time_range": {"range": "this_year"}},
+     {"name": "prev", "label": "Last year", "definition": "Receipts last year.", "kind": "restricted", "base": "postedPremiumReceipts", "time_range": {"range": "last_year"}},
+     {"name": "growth", "label": "Growth %", "definition": "Percentage change year over year.", "kind": "derived", "formula": "100 * (cur - prev) / prev"}]}}
+]

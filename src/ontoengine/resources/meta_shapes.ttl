@@ -1,0 +1,92 @@
+@prefix sem:  <urn:ontoengine:sem#> .
+@prefix msh:  <urn:ontoengine:shapes#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix rr:   <http://www.w3.org/ns/r2rml#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# Rules every ontology version must satisfy. Nothing is published, and no ad-hoc metric
+# is executed, unless the graph conforms.
+
+<urn:ontoengine:shapes> a owl:Ontology ;
+    sh:declare [ sh:prefix "sem"  ; sh:namespace "urn:ontoengine:sem#"^^xsd:anyURI ] ,
+               [ sh:prefix "rdfs" ; sh:namespace "http://www.w3.org/2000/01/rdf-schema#"^^xsd:anyURI ] ,
+               [ sh:prefix "owl"  ; sh:namespace "http://www.w3.org/2002/07/owl#"^^xsd:anyURI ] ,
+               [ sh:prefix "skos" ; sh:namespace "http://www.w3.org/2004/02/skos/core#"^^xsd:anyURI ] .
+
+msh:Documented a sh:NodeShape ;
+    sh:targetClass sem:Entity , owl:DatatypeProperty , sem:Segment , sem:AtomicMetric , sem:DerivedMetric ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:maxCount 1 ; sh:minLength 2 ;
+                  sh:message "needs exactly one rdfs:label" ] ;
+    sh:property [ sh:path skos:definition ; sh:minCount 1 ; sh:maxCount 1 ; sh:minLength 10 ;
+                  sh:message "needs exactly one skos:definition of at least 10 characters" ] .
+
+msh:Entity a sh:NodeShape ;
+    sh:targetClass sem:Entity ;
+    sh:class owl:Class ;
+    sh:property [ sh:path owl:hasKey ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "needs one owl:hasKey, otherwise rows cannot be counted safely" ] ;
+    sh:property [ sh:path ( [ sh:inversePath rr:class ] [ sh:inversePath rr:subjectMap ] ) ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "needs exactly one R2RML TriplesMap (table mapping)" ] ;
+    sh:property [ sh:path sem:timeProperty ; sh:maxCount 1 ; sh:class owl:DatatypeProperty ] ;
+    sh:sparql [ sh:prefixes <urn:ontoengine:shapes> ;
+                sh:message "default time property must be a date or dateTime property of this class" ;
+                sh:select """SELECT $this ?value WHERE { $this sem:timeProperty ?value .
+                    FILTER NOT EXISTS { ?value rdfs:domain $this ; rdfs:range ?r .
+                        FILTER(?r IN (<http://www.w3.org/2001/XMLSchema#date>, <http://www.w3.org/2001/XMLSchema#dateTime>)) } }""" ] .
+
+msh:DatatypeProperty a sh:NodeShape ;
+    sh:targetClass owl:DatatypeProperty ;
+    sh:property [ sh:path rdfs:domain ; sh:minCount 1 ; sh:maxCount 1 ; sh:class sem:Entity ] ;
+    sh:property [ sh:path rdfs:range ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:in ( xsd:string xsd:boolean xsd:integer xsd:decimal xsd:double xsd:date xsd:dateTime ) ] ;
+    sh:property [ sh:path sem:qualifiedBy ; sh:class owl:DatatypeProperty ] ;
+    sh:xone ( [ sh:property [ sh:path [ sh:inversePath rr:predicate ] ; sh:minCount 1 ; sh:maxCount 1 ] ]
+              [ sh:property [ sh:path sem:derivedAs ; sh:minCount 1 ; sh:maxCount 1 ] ] ) ;
+    sh:message "must be mapped to exactly one column OR computed with sem:derivedAs" .
+
+msh:ObjectProperty a sh:NodeShape ;
+    sh:targetClass owl:ObjectProperty ;
+    sh:class owl:FunctionalProperty ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path rdfs:domain ; sh:minCount 1 ; sh:maxCount 1 ; sh:class sem:Entity ] ;
+    sh:property [ sh:path rdfs:range  ; sh:minCount 1 ; sh:maxCount 1 ; sh:class sem:Entity ] ;
+    sh:property [ sh:path ( [ sh:inversePath rr:predicate ] rr:objectMap rr:joinCondition rr:child ) ; sh:minCount 1 ;
+                  sh:message "needs an R2RML joinCondition" ] .
+
+msh:Segment a sh:NodeShape ;
+    sh:targetClass sem:Segment ;
+    sh:property [ sh:path rdfs:subClassOf ; sh:minCount 1 ; sh:maxCount 1 ; sh:class sem:Entity ] ;
+    sh:property [ sh:path owl:equivalentClass ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+msh:Metric a sh:NodeShape ;
+    sh:targetClass sem:AtomicMetric , sem:DerivedMetric ;
+    sh:property [ sh:path sem:status ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( "approved" "candidate" ) ] ;
+    sh:sparql [ sh:prefixes <urn:ontoengine:shapes> ;
+                sh:message "shares the name '{?value}' with another metric; reuse that metric or pick a distinct name" ;
+                sh:select """SELECT $this ?value WHERE {
+                    $this rdfs:label|skos:altLabel ?value .
+                    ?other rdfs:label|skos:altLabel ?o ; sem:status ?s .
+                    FILTER(?other != $this && LCASE(STR(?o)) = LCASE(STR(?value))) }""" ] .
+
+msh:AtomicMetric a sh:NodeShape ;
+    sh:targetClass sem:AtomicMetric ;
+    sh:property [ sh:path sem:grain ; sh:minCount 1 ; sh:maxCount 1 ; sh:class sem:Entity ] ;
+    sh:property [ sh:path sem:aggregation ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:in ( "count" "count_distinct" "sum" "avg" "min" "max" "median" "stddev" ) ] ;
+    sh:property [ sh:path sem:expression ; sh:maxCount 1 ] ;
+    sh:property [ sh:path sem:filter ; sh:maxCount 1 ] ;
+    sh:property [ sh:path sem:timeProperty ; sh:maxCount 1 ; sh:class owl:DatatypeProperty ] ;
+    sh:property [ sh:path sem:formula ; sh:maxCount 0 ] ;
+    sh:sparql [ sh:prefixes <urn:ontoengine:shapes> ;
+                sh:message "every aggregation except 'count' needs sem:expression" ;
+                sh:select """SELECT $this WHERE { $this sem:aggregation ?a .
+                    FILTER(?a != "count") FILTER NOT EXISTS { $this sem:expression ?e } }""" ] .
+
+msh:DerivedMetric a sh:NodeShape ;
+    sh:targetClass sem:DerivedMetric ;
+    sh:property [ sh:path sem:formula ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path sem:grain ; sh:maxCount 0 ] ;
+    sh:property [ sh:path sem:aggregation ; sh:maxCount 0 ] .
