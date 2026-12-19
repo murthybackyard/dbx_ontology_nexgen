@@ -1,4 +1,8 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # MAGIC %md
 # MAGIC # 05 - Measure planner accuracy
 # MAGIC Asks every question in `questions.json` and compares the *numbers* with a reviewed reference plan.
@@ -19,3 +23,7 @@ with open("../examples/insurance/questions.json", encoding="utf-8") as f:
 print(f"{sum(r['passed'] for r in results)} of {len(results)} correct")
 for r in results:
     print("PASS" if r["passed"] else "FAIL", "|", r["question"], "|", r["problem"])
+
+# COMMAND ----------
+
+

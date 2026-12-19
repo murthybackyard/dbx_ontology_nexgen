@@ -1,4 +1,8 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # MAGIC %md
 # MAGIC # 03 - Agent: propose ontology changes
 # MAGIC Runs on a schedule. It only fills the review queue; nothing changes until someone approves it.

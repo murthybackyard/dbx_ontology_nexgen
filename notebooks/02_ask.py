@@ -1,4 +1,8 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # MAGIC %md
 # MAGIC # 02 - Ask anything
 # MAGIC No metric view, domain or page is involved. If the metric does not exist, it is composed, validated with SHACL and

@@ -1,4 +1,8 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # MAGIC %md
 # MAGIC # 04 - Review proposals
 # MAGIC List the queue, read the Turtle, then set `approve` to a comma-separated list of ids (or `all`).

@@ -1,4 +1,8 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # MAGIC %md
 # MAGIC Shared setup. Every notebook runs this first. Change the widget defaults once here.
 
@@ -13,16 +17,17 @@ import sys
 
 sys.path.insert(0, os.path.abspath("../src"))
 
-dbutils.widgets.text("catalog", "genie_ontology")
+dbutils.widgets.text("catalog", "genie_ontology_nexgen")
 dbutils.widgets.text("schema", "insurance_demo")
 dbutils.widgets.text("meta_schema", "ontology_meta")
-dbutils.widgets.text("llm_endpoint", "databricks-claude-opus-5-5")
+dbutils.widgets.text("llm_endpoint", "databricks-qwen35-122b-a10b")
 
 from ontoengine import Ontology, OntologyEngine
 from ontoengine.executors import SparkExecutor
 from ontoengine.llm import DatabricksLLM
 
 CATALOG = dbutils.widgets.get("catalog")
+SCHEMA = dbutils.widgets.get("schema")
 ME = spark.sql("SELECT current_user() AS u").first()["u"]
 
 engine = OntologyEngine(
